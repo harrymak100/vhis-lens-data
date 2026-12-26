@@ -1,0 +1,29 @@
+name: VHIS annual archives
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [annual.py, .github/workflows/annual.yml]
+permissions:
+  contents: write
+concurrency:
+  group: public-vhis-feed
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate public VHIS files
+        run: python3 -I annual.py
+      - name: Publish validated data only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- annual.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m "Verify government archive dates $(date -u +%FT%TZ)"
+          git push origin HEAD:main
