@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-26",
+  "count": 579,
+  "sha256": "4816b35b3671198f19fbb939558ca361b670ee870953b598b33c45bf0a4c20a1",
+  "hashes": [
+    "7bd617e2ffeb4bc8d37de3e108947a825db3b295e671df51e7bf9f0d102e59cc",
+    "5808c9f4ae539795bb23aad1a06e0a430dd30700ea36102c9216ab3f608a9cbf",
+    "f226d1a8bb2e632932acbcd9d90815a0008e875aef18e2c705fae5ff44a2685f"
+  ],
+  "sources": [
+    "https://www.vhis.gov.hk/public/data/plan-premium.zip",
+    "https://www.vhis.gov.hk/public/data/standard-plans.csv",
+    "https://www.vhis.gov.hk/public/data/flexi-plans.csv"
+  ],
+  "observations": 1,
+  "recent": []
+}
