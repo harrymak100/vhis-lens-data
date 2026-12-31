@@ -19,7 +19,7 @@ def download(name):
         except OSError:
             if attempt==2: raise
             time.sleep(4)
-def parse(files,day):
+def parse(files,day,prior=None,unavailable=None):
     reg={}
     for pref,data in zip('SF',files[1:]):
         for r in csv.DictReader(io.StringIO(data.decode('utf-8-sig'))):
@@ -50,7 +50,21 @@ def parse(files,day):
             p[cond]=values
         check(p,'empty table')
         rows[key]=dict(c=c,n=n,l=l,k=k,u=u,e=e,notes=notes,d=d,terms=terms,p=p)
-    check(len(rows)>480 and rows.keys()==reg.keys(),'incomplete government snapshot')
+    # A registry may retain renewal-only or deregistered products omitted
+    # from the ZIP. Preserve their history, never treat missing prices as a
+    # withdrawal or as a current quote. Fail closed on any unexplained gap.
+    check(len(rows)>480,'incomplete government snapshot')
+    for key in sorted(reg.keys()-rows.keys()):
+        old=(prior or {}).get(key)
+        meta=reg[key]
+        note=meta[3]
+        expected=note=='(只供現有保單續保)' or (note.startswith('#提供本認可產品的保險公司由') and '終止註冊' in note)
+        check(unavailable is not None and old and expected and
+              [old[k] for k in ('c','n','l','notes','d','terms')]==meta,
+              'unexplained registry gap '+key)
+        rows[key]=old
+        unavailable.append(key)
+    check(rows.keys()==reg.keys(),'incomplete government snapshot')
     return rows
 def compare(old,rows,day):
     events=[]
@@ -95,14 +109,16 @@ def main():
     path=P('market.json.gz')
     db=json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {'format':1,'days':[],'current':{}}
     files=[download(n) for n in FILES]
-    rows=parse(files,DAY)
+    unavailable=[]
+    rows=parse(files,DAY,db['current'],unavailable)
+    db['unavailable']=unavailable
     events=advance(db,rows,DAY)
     db['hashes']=[sha(b) for b in files]
     # History consists of an initial snapshot, all changes and monthly checkpoints.
     raw=gzip.compress(packed(db),compresslevel=6,mtime=0)
     check(json.loads(gzip.decompress(raw))==db,'verification')
     path.write_bytes(raw)
-    summary=dict(date=DAY,count=len(rows),sha256=sha(raw),hashes=db['hashes'],sources=[ROOT+n for n in FILES],observations=len(db['days']),recent=[dict(date=d['date'],events=d['events']) for d in db['days'] if d['events']][-15:])
+    summary=dict(date=DAY,priced=len(rows)-len(unavailable),unavailable=unavailable,count=len(rows),sha256=sha(raw),hashes=db['hashes'],sources=[ROOT+n for n in FILES],observations=len(db['days']),recent=[dict(date=d['date'],events=d['events']) for d in db['days'] if d['events']][-15:])
     P('status.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
     print('Checked',DAY,len(rows),'IDs',len(events),'events',len(raw),'bytes')
 if __name__=='__main__': main()
