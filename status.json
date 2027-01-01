@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "priced": 521,
   "unavailable": [
     "F00014-01-000-02",
@@ -62,7 +62,7 @@
     "S00045-01-000-01"
   ],
   "count": 579,
-  "sha256": "ee9b720c4c1ec7cef1d03991476b2e2dcd70104b011b3a4e9d781fee737e5578",
+  "sha256": "4c3589479c4207afdc72ae33225a177025040ef744adee9c4e0c5948d9ff8e95",
   "hashes": [
     "da03266bd485c5c204b4a4a7f88390ea90e6de39bd0835043f95cc1d03182529",
     "5808c9f4ae539795bb23aad1a06e0a430dd30700ea36102c9216ab3f608a9cbf",
@@ -73,6 +73,6 @@
     "https://www.vhis.gov.hk/public/data/standard-plans.csv",
     "https://www.vhis.gov.hk/public/data/flexi-plans.csv"
   ],
-  "observations": 1,
+  "observations": 2,
   "recent": []
 }
